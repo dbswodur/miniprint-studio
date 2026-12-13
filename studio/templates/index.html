@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiniPrint Studio · MX10</title>
+<style>
+:root{
+  --paper:#dcd9ef; --card:#ffffff; --ink:#1c1c1c; --mut:#6a6880;
+  --blue:#1f5fbf; --blue-d:#174a94; --accent:#5546c8; --accent-d:#3d31a8;
+  --line:#e3e0d9; --green:#2e8b6e; --red:#d93025;
+  --mono:ui-monospace,'Cascadia Mono',Consolas,monospace;
+}
+body.night{
+  --paper:#15161a; --card:#202228; --ink:#e9e6df; --mut:#a9a7c2;
+  --blue:#7aa8ec; --blue-d:#9cc0f2; --accent:#5546c8; --accent-d:#3d31a8;
+  --line:#30343d; --green:#4cb39a; --red:#e0685c;
+}
+*{box-sizing:border-box}
+::selection{background:#fdebd3}
+body.night ::selection{background:#5a3a1e}
+html{background:var(--paper)}
+body{margin:0;color:var(--ink);
+  background:linear-gradient(180deg,#efedf8 0%,var(--paper) 220px) no-repeat;
+  font-family:'Pretendard',system-ui,'Segoe UI','Malgun Gothic',sans-serif;
+  font-size:14px}
+body.night{background:linear-gradient(180deg,#0f1013 0%,var(--paper) 220px) no-repeat}
+/* ---------- cabecera ---------- */
+header.top{position:sticky;top:0;z-index:20;display:flex;gap:14px;align-items:center;
+  padding:10px 18px;background:rgba(255,255,255,.93);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);box-shadow:0 1px 10px rgba(80,65,40,.08)}
+body.night header.top{background:rgba(24,26,31,.94);box-shadow:0 1px 10px rgba(0,0,0,.5)}
+header.top h1{font-size:19px;margin:0;font-weight:800;letter-spacing:-.3px}
+header.top h1 span{color:var(--accent)}
+header.top .sub{color:var(--mut);font-size:12px}
+.pill{margin-left:auto;display:flex;gap:8px;align-items:center}
+/* ---------- botones ---------- */
+button{cursor:pointer;border-radius:999px;border:1px solid transparent;
+  padding:7px 16px;font-size:13px;font-weight:700;font-family:inherit;
+  transition:all .15s ease}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:default;transform:none}
+.btn-p{background:linear-gradient(180deg,#5546c8,#3d31a8);color:#fff;
+  box-shadow:0 2px 8px rgba(61,49,168,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn-p:hover{background:linear-gradient(180deg,#6a5ee0,#4a3ec0)}
+.btn-big{font-size:16px;padding:12px 34px}
+.btn-main{font-size:14px;padding:10px 20px}
+.hist{font-size:13.5px}
+.btn-g{background:var(--card);border-color:#ddd8cc;color:var(--ink)}
+body.night .btn-g{background:#262932;border-color:#3a3f48}
+.btn-g:hover{border-color:var(--accent);color:var(--accent-d)}
+.iconcirc{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);font-size:15px;line-height:1;
+  display:inline-flex;align-items:center;justify-content:center;padding:0}
+.iconcirc:hover{border-color:var(--accent);color:var(--accent)}
+.estado{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;
+  border:1px solid var(--line);border-radius:999px;padding:6px 13px;background:var(--card)}
+.dot{width:9px;height:9px;border-radius:50%;background:#bdb5a2}
+.dot.ok{background:var(--green);box-shadow:0 0 6px var(--green)}
+.dot.busy{background:var(--accent);animation:parp 1s infinite alternate}
+@keyframes parp{to{opacity:.4}}
+/* ---------- layout ---------- */
+main{max-width:1180px;margin:0 auto;padding:18px;display:grid;gap:16px;
+  grid-template-columns:400px 1fr;align-items:start}
+@media(max-width:940px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:3px solid var(--line);border-radius:14px;
+  padding:16px 18px;box-shadow:5px 5px 0 rgba(47,46,61,.9)}
+body.night .card{box-shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.45)}
+.card h2{margin:0 0 4px;font-size:15px;font-weight:800}
+.card h2 .n{display:inline-flex;align-items:center;justify-content:center;
+  width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;
+  font-size:12px;margin-right:8px;vertical-align:1px}
+.card p.hint{margin:0 0 12px;color:var(--mut);font-size:12px}
+.col{display:grid;gap:16px;align-content:start}
+/* ---------- formularios ---------- */
+label.f{display:block;font-size:12px;font-weight:700;margin:10px 0 4px;color:var(--mut)}
+input[type=text],textarea,select{width:100%;padding:8px 14px;border-radius:10px;
+  border:1px solid #e0dcd2;background:#fff;color:var(--ink);font-size:13px;font-family:inherit}
+body.night input[type=text],body.night textarea,body.night select
+  {background:#1a1c21;border-color:#3a3f48}
+input[type=text]:focus,textarea:focus{outline:none;border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(85,70,200,.22)}
+textarea{min-height:150px;resize:vertical;line-height:1.5}
+input.mono{font-family:var(--mono);font-size:12px}
+.fila{display:flex;gap:8px;align-items:center}
+.fila>*{min-width:0}
+/* ---------- pestañas ---------- */
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tab{border:1px solid transparent;background:transparent;color:var(--mut);
+  border-radius:999px;padding:7px 16px;font-weight:700}
+.tab:hover{color:var(--ink);background:rgba(0,0,0,.04)}
+.tab.on{background:#24272e;color:#fff;border-color:#24272e}
+body.night .tab.on{background:#e9e6df;color:#1c1c1c;border-color:#e9e6df}
+.toolbar{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.tool{border:1px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:8px;padding:5px 11px;font-size:13px;font-weight:800}
+.tool:hover{border-color:var(--accent);color:var(--accent-d)}
+.tool small{font-weight:400;color:var(--mut)}
+/* ---------- vista previa ---------- */
+.previa-wrap{background:
+  repeating-linear-gradient(0deg,transparent 0 23px,rgba(0,0,0,.03) 23px 24px),
+  #fff;border:1px solid var(--line);border-radius:10px;padding:14px;
+  display:flex;justify-content:center;max-height:380px;overflow:auto}
+body.night .previa-wrap{background:#14161a}
+.previa-wrap img{width:250px;image-rendering:pixelated;align-self:flex-start}
+.stats{display:flex;gap:14px;margin:10px 0;color:var(--mut);font-size:12px}
+.stats b{color:var(--ink);font-family:var(--mono)}
+details.adv{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+details.adv summary{cursor:pointer;font-weight:700;font-size:12px;color:var(--mut)}
+/* ---------- registro ---------- */
+#log{background:#1c1c1c;color:#d8d4c9;border-radius:10px;padding:12px 14px;
+  font-family:var(--mono);font-size:12px;max-height:190px;overflow:auto;white-space:pre-wrap}
+#log .ok{color:#7fd6a8}#log .err{color:#f1968a}
+/* ---------- lista ---------- */
+.item{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.item input[type=text]{flex:1}
+.xbtn{border:1px solid var(--line);background:transparent;color:var(--mut);
+  border-radius:8px;padding:5px 10px}
+.xbtn:hover{color:var(--red);border-color:var(--red)}
+.chk{width:20px;height:20px;accent-color:var(--accent);flex:none}
+/* ---------- resultados scan ---------- */
+.aparato{display:flex;gap:8px;align-items:center;border:1px solid var(--line);
+  border-radius:10px;padding:8px 12px;margin-top:6px;cursor:pointer}
+.aparato:hover{border-color:var(--accent)}
+.aparato.sel{border-color:var(--accent);box-shadow:0 0 0 2px rgba(221,106,42,.2)}
+.aparato .nm{font-weight:700}
+.aparato .id{font-family:var(--mono);font-size:11px;color:var(--mut)}
+.aparato .rssi{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--mut)}
+.hist{font-size:12px;color:var(--mut)}
+.hist div{padding:5px 0;border-bottom:1px dashed var(--line)}
+.hist b{color:var(--ink)}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:18px}
+input[type=range]{accent-color:var(--accent);width:100%}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>MiniPrint <span>Studio</span></h1>
+  <span class="sub">MX10 · papel térmico 58&nbsp;mm</span>
+  <div class="pill">
+    <span class="estado"><span class="dot" id="dot"></span><span id="estadoTxt">Sin impresora</span></span>
+    <button class="iconcirc" id="noche" title="Modo noche">◐</button>
+  </div>
+</header>
+
+<main>
+  <div class="col">
+    <!-- PASO 1 -->
+    <section class="card">
+      <h2><span class="n">1</span>Impresora</h2>
+      <p class="hint">Enciende la MX10 (LED verde parpadeando) y búscala.</p>
+      <div class="fila">
+        <button class="btn-p btn-main" id="btnScan" style="flex:1">⌕ Buscar</button>
+        <button class="btn-g btn-main" id="btnConn" style="flex:1">⚡ Conectar</button>
+        <button class="iconcirc" id="btnDeps" title="Comprobar dependencias" style="width:42px;height:42px;font-size:18px">⛭</button>
+      </div>
+      <div id="aparatos"></div>
+      <label class="f">ID Bluetooth (MAC en Windows, UUID en Mac)</label>
+      <input class="mono" id="mac" type="text" placeholder="AA:BB:CC:DD:EE:FF">
+      <label class="f">Filtro por nombre (en Mac, si el ID cambia)</label>
+      <input id="namef" type="text" placeholder="MX10" value="MX10">
+      <div id="deps" class="hint" style="margin-top:8px"></div>
+      <div class="hint" id="connInfo" style="margin-top:4px">Sin conexión persistente: cada impresión conecta sola (tarda ~20 s la primera).</div>
+      <div class="fila" style="margin-top:6px">
+        <button class="btn-g" id="btnInstalar" style="display:none">Instalar dependencias</button>
+      </div>
+    </section>
+
+    <!-- REGISTRO + HISTORIAL -->
+    <section class="card">
+      <h2><span class="n">●</span>Registro</h2>
+      <div id="log">Listo. Completa los pasos 1 y 2 y pulsa Imprimir.</div>
+      <h2 style="margin-top:14px;font-size:17px"><span class="n" style="width:26px;height:26px;font-size:14px">◷</span>Historial</h2>
+      <div class="hist" id="hist"><div>Sin impresiones todavía.</div></div>
+    </section>
+  </div>
+
+  <div class="col">
+    <!-- PASO 2 -->
+    <section class="card">
+      <h2><span class="n">2</span>Contenido</h2>
+      <p class="hint">Todo lo que ves en la vista previa sale igual en el papel.</p>
+      <div class="tabs" id="tabs">
+        <button class="tab on" data-m="texto">Texto</button>
+        <button class="tab" data-m="foto">Foto</button>
+        <button class="tab" data-m="lista">Lista</button>
+        <button class="tab" data-m="etiqueta">Etiqueta</button>
+      </div>
+
+      <div id="pane-texto">
+        <div class="toolbar">
+          <button class="tool" data-w="**">B</button>
+          <button class="tool" data-w="*"><i>I</i></button>
+          <button class="tool" data-w="__"><u>U</u></button>
+          <button class="tool" data-w="# ">H <small>título</small></button>
+          <button class="tool" id="btnLimpiar">✕ <small>limpiar</small></button>
+        </div>
+        <textarea id="texto" placeholder="# Título&#10;Texto con **negrita**, *cursiva* y __subrayado__."></textarea>
+        <label class="f">Orientación</label>
+        <div class="tabs" id="orient">
+          <button class="tab on" data-v="h">Horizontal</button>
+          <button class="tab" data-v="v">Vertical</button>
+        </div>
+        <div class="fila">
+          <div style="flex:1"><label class="f">Tamaño</label>
+            <div class="tabs" id="sizep">
+              <button class="tab on" data-v="100">Default</button>
+              <button class="tab" data-v="80">A5</button>
+            </div></div>
+          <div style="flex:1"><label class="f">Trazo</label>
+            <div class="tabs" id="weight">
+              <button class="tab" data-v="fine">Fino</button>
+              <button class="tab on" data-v="normal">Normal</button>
+            </div></div>
+        </div>
+        <label class="f">Densidad de impresión</label>
+        <div class="tabs dens" id="densT">
+          <button class="tab" data-v="50">Clara (50%)</button>
+          <button class="tab on" data-v="65">Media (65%)</button>
+          <button class="tab" data-v="75">Oscura (75%)</button>
+          <button class="tab" data-v="custom">Ajustada (<span id="densTv">65</span>%)</button>
+        </div>
+        <input type="range" id="densTs" min="30" max="100" value="65">
+        <label class="f">Tamaño de letra: <span id="fsVal">28</span></label>
+        <input type="range" id="fs" min="20" max="44" value="28">
+      </div>
+
+      <div id="pane-foto" style="display:none">
+        <div class="fila">
+          <input type="file" id="foto" accept="image/*" style="flex:1">
+        </div>
+        <div id="fotoInfo" class="hint" style="margin-top:6px">Elige una imagen: se convierte a blanco y negro de 384 puntos.</div>
+        <label class="f">Patrón</label>
+        <div class="tabs" id="pattern">
+          <button class="tab" data-v="bw">Contenidos <small>(B/N puro)</small></button>
+          <button class="tab on" data-v="dither">Gráficos <small>(trama foto)</small></button>
+        </div>
+        <label class="f">Densidad</label>
+        <div class="tabs dens" id="densF">
+          <button class="tab" data-v="75">Clara (75%)</button>
+          <button class="tab" data-v="90">Media (90%)</button>
+          <button class="tab" data-v="100">Oscura (100%)</button>
+          <button class="tab on" data-v="custom">Ajustada (<span id="densFv">55</span>%)</button>
+        </div>
+        <input type="range" id="densFs" min="10" max="100" value="55">
+      </div>
+
+      <div id="pane-lista" style="display:none">
+        <label class="f">Título</label>
+        <input type="text" id="listaTitulo" placeholder="Compra" value="Pendientes">
+        <div id="items" style="margin-top:8px"></div>
+        <div class="fila" style="margin-top:6px">
+          <input type="text" id="nuevoItem" placeholder="Nuevo punto…">
+          <button class="btn-g" id="btnAdd" style="flex:none">＋</button>
+        </div>
+      </div>
+
+      <div id="pane-etiqueta" style="display:none">
+        <textarea id="etiqueta" style="min-height:90px" placeholder="OFERTA&#10;50%"></textarea>
+        <label class="fila" style="margin-top:8px;font-size:13px">
+          <input type="checkbox" id="marco" class="chk" checked> Con marco grueso
+        </label>
+      </div>
+    </section>
+
+    <!-- PASO 3 -->
+    <section class="card">
+      <h2><span class="n">3</span>Vista previa e impresión</h2>
+      <p class="hint">Blanco y negro exacto, a escala del papel.</p>
+      <div class="previa-wrap"><img id="prev" alt="Vista previa"></div>
+      <div class="stats"><span id="stSize">58mm*–</span><span>Filas: <b id="stFilas">–</b></span><span>≈ <b id="stMm">–</b> mm</span></div>
+      <div class="fila">
+        <div class="fila" style="flex:none">
+          <button class="xbtn" id="cpM">−</button>
+          <b id="cpV" style="min-width:60px;text-align:center">1 copia</b>
+          <button class="xbtn" id="cpP">＋</button>
+        </div>
+        <button class="btn-p btn-big" id="btnPrint" style="flex:1">⎙ Imprimir</button>
+        <button class="btn-g" id="btnSave">Guardar PNG</button>
+      </div>
+      <div id="prog" style="display:none;margin-top:10px">
+        <div style="background:var(--line);border-radius:99px;height:10px">
+          <div id="bar" style="background:var(--accent);height:10px;border-radius:99px;width:0%"></div>
+        </div>
+        <div class="hint" id="progTxt" style="margin-top:4px"></div>
+      </div>
+      <details class="adv">
+        <summary>Opciones avanzadas</summary>
+        <div class="fila" style="margin-top:8px">
+          <label style="font-size:12px;flex:1">Avance <input type="text" id="feed" value="60"></label>
+          <label style="font-size:12px;flex:1">Pausa/fila <input type="text" id="pace" value="0.01"></label>
+        </div>
+      </details>
+    </section>
+  </div>
+</main>
+
+<footer>MiniPrint Studio v1.1.0 · MX10 FunPrint por BLE · <span id="py"></span></footer>
+
+<script>
+const $=id=>document.getElementById(id);
+let MODE='texto', fotoB64='', prevTimer=null, jobTimer=null, lastId='';
+
+/* noche */
+if(localStorage.mpNight==='1')document.body.classList.add('night');
+$('noche').onclick=()=>{document.body.classList.toggle('night');
+  localStorage.mpNight=document.body.classList.contains('night')?'1':'0'};
+
+/* pestañas */
+document.querySelectorAll('#tabs .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#tabs .tab').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on');MODE=t.dataset.m;
+  ['texto','foto','lista','etiqueta'].forEach(m=>$('pane-'+m).style.display=m===MODE?'':'none');
+  pedirPreview();});
+
+/* toolbar markup */
+document.querySelectorAll('.tool[data-w]').forEach(b=>b.onclick=()=>{
+  const a=$('texto'),s=a.selectionStart,e=a.selectionEnd,w=b.dataset.w;
+  const sel=a.value.slice(s,e)||'texto';
+  a.value=a.value.slice(0,s)+w+sel+w.trimEnd()+a.value.slice(e);
+  a.focus();pedirPreview();});
+$('btnLimpiar').onclick=()=>{$('texto').value='';pedirPreview();};
+$('texto').addEventListener('input',pedirPreview);
+$('fs').oninput=()=>{$('fsVal').textContent=$('fs').value;pedirPreview();};
+$('marco').onchange=pedirPreview;
+
+/* segmentos genericos */
+function seg(id,fn){document.querySelectorAll('#'+id+' .tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('#'+id+' .tab').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on');fn(t.dataset.v);});}
+let COPIES=1, densT=65, densF=55;
+seg('orient',()=>pedirPreview());
+seg('sizep',()=>pedirPreview());
+seg('weight',()=>pedirPreview());
+seg('pattern',()=>pedirPreview());
+seg('densT',v=>{if(v!=='custom'){densT=+v;$('densTv').textContent=v;}pedirPreview();});
+seg('densF',v=>{if(v!=='custom'){densF=+v;$('densFv').textContent=v;}pedirPreview();});
+$('densTs').oninput=()=>{densT=+$('densTs').value;$('densTv').textContent=densT;
+  document.querySelectorAll('#densT .tab').forEach(x=>x.classList.toggle('on',x.dataset.v==='custom'));pedirPreview();};
+$('densFs').oninput=()=>{densF=+$('densFs').value;$('densFv').textContent=densF;
+  document.querySelectorAll('#densF .tab').forEach(x=>x.classList.toggle('on',x.dataset.v==='custom'));pedirPreview();};
+$('cpM').onclick=()=>{COPIES=Math.max(1,COPIES-1);pintarCopias();};
+$('cpP').onclick=()=>{COPIES=Math.min(9,COPIES+1);pintarCopias();};
+function pintarCopias(){$('cpV').textContent=COPIES+(COPIES===1?' copia':' copias');}
+$('etiqueta').addEventListener('input',pedirPreview);
+$('listaTitulo').addEventListener('input',pedirPreview);
+
+/* lista */
+function addItem(hecho,texto){
+  const d=document.createElement('div');d.className='item';
+  d.innerHTML=`<input type="checkbox" class="chk"${hecho?' checked':''}>
+    <input type="text" value="${(texto||'').replace(/"/g,'&quot;')}">
+    <button class="xbtn">✕</button>`;
+  const[c,t,x]=d.children;
+  c.onchange=t.oninput=pedirPreview;x.onclick=()=>{d.remove();pedirPreview();};
+  $('items').appendChild(d);}
+$('btnAdd').onclick=()=>{const v=$('nuevoItem').value.trim();
+  if(!v)return;addItem(false,v);$('nuevoItem').value='';pedirPreview();};
+$('nuevoItem').onkeydown=e=>{if(e.key==='Enter')$('btnAdd').click();};
+[['Pendientes',true],['Probar la impresora',false]].forEach(([t,h])=>addItem(h,t));
+
+/* foto */
+$('foto').onchange=()=>{
+  const f=$('foto').files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{fotoB64=r.result;
+    $('fotoInfo').textContent=f.name+' · '+(f.size/1024).toFixed(0)+' KB';
+    pedirPreview();};
+  r.readAsDataURL(f);};
+
+/* preview con antirrebote */
+function pedirPreview(){clearTimeout(prevTimer);prevTimer=setTimeout(enviarPreview,450);}
+function selV(id){const t=document.querySelector('#'+id+' .tab.on');return t?t.dataset.v:'';}
+async function enviarPreview(){
+  const body={mode:MODE,font_size:+$('fs').value,
+    orient:selV('orient')||'h',weight:selV('weight')||'normal',
+    size_pct:+(selV('sizep')||100),
+    density:MODE==='foto'?densF:densT,pattern:selV('pattern')||'dither',
+    texto:$('texto').value,titulo:$('listaTitulo').value,marco:$('marco').checked,
+    imagen_b64:fotoB64,
+    items:[...$('items').children].map(d=>({hecho:d.children[0].checked,
+      texto:d.children[1].value}))};
+  try{
+    const r=await fetch('/api/preview',{method:'POST',
+      headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json();
+    if(!j.ok){log('Vista previa: '+j.error,'err');return;}
+    $('prev').src=j.png;
+    $('stFilas').textContent=j.filas;$('stMm').textContent=j.mm;
+    $('stSize').textContent='58mm*'+j.mm+'mm';
+  }catch(e){log('Vista previa: '+e,'err');}}
+
+/* conexion persistente */
+async function checkStatus(){
+  try{
+    const r=await fetch('/api/status');const j=await r.json();
+    if(j.conectada){
+      setEstado(true,'Conectada'+(j.name?' · '+j.name:''));
+      $('connInfo').textContent='Enlace abierto desde '+j.desde+'. Imprimir es inmediato.';
+      $('btnConn').textContent='⏏ Desconectar';
+    }else{
+      setEstado(false,'Sin impresora');
+      $('connInfo').textContent='Sin conexión persistente: cada impresión conecta sola (tarda ~20 s la primera).';
+      $('btnConn').textContent='⚡ Conectar';
+    }
+  }catch(e){}}
+setInterval(checkStatus,5000);
+$('btnConn').onclick=async()=>{
+  const r0=await fetch('/api/status');const s0=await r0.json();
+  if(s0.conectada){await fetch('/api/disconnect',{method:'POST'});checkStatus();return;}
+  const body={mac:$('mac').value.trim(),name:$('namef').value.trim(),
+    energy:Math.round(Math.max(30,Math.min(100,MODE==='foto'?densF:densT))*180)};
+  if(!body.mac&&!body.name){log('Falta el ID de la impresora (paso 1).','err');return;}
+  log('Conectando (scan 15 s, solo esta vez)…');
+  const r=await fetch('/api/connect',{method:'POST',
+    headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json();
+  if(!j.ok){log(j.error,'err');return;}
+  if(j.ya){checkStatus();return;}
+  seguirJob(j.job,'Conectada. Se mantiene abierta.');};
+
+/* scan */
+$('btnScan').onclick=async()=>{
+  $('btnScan').disabled=true;log('Buscando impresoras BLE (8 s)…');
+  try{
+    const r=await fetch('/api/scan');const j=await r.json();
+    if(!j.ok){log(j.error,'err');return;}
+    const box=$('aparatos');box.innerHTML='';
+    if(!j.aparatos.length)log('Nada encontrado. Enciende la MX10 y reintenta.','err');
+    j.aparatos.forEach(a=>{
+      const d=document.createElement('div');d.className='aparato';
+      d.innerHTML=`<div><div class="nm">${a.nombre}</div>
+        <div class="id">${a.id}</div></div><div class="rssi">${a.rssi}</div>`;
+      d.onclick=()=>{document.querySelectorAll('.aparato').forEach(x=>x.classList.remove('sel'));
+        d.classList.add('sel');$('mac').value=a.id;setEstado(false,a.nombre);};
+      box.appendChild(d);});
+    log(j.aparatos.length+' aparato(s) a la vista.');
+  }catch(e){log(e,'err');}
+  $('btnScan').disabled=false;};
+
+/* deps */
+async function checkDeps(){
+  const r=await fetch('/api/deps');const j=await r.json();
+  $('py').textContent='Python '+j.python;
+  const faltan=[];
+  if(!j.pillow)faltan.push('pillow');if(!j.bleak)faltan.push('bleak');
+  if(faltan.length){$('deps').textContent='Falta: '+faltan.join(', ')+'. Pulsa Instalar dependencias.';
+    $('btnInstalar').style.display='';}
+  else{$('deps').textContent='Dependencias OK (pillow + bleak).';$('btnInstalar').style.display='none';}}
+$('btnDeps').onclick=checkDeps;
+$('btnInstalar').onclick=async()=>{
+  const r=await fetch('/api/install',{method:'POST'});const j=await r.json();
+  if(j.ok)seguirJob(j.job,'Dependencias instaladas. Pulsa Buscar.');};
+
+/* imprimir */
+$('btnPrint').onclick=async()=>{
+  const body={mode:MODE,mac:$('mac').value.trim(),name:$('namef').value.trim(),
+    orient:selV('orient')||'h',weight:selV('weight')||'normal',
+    size_pct:+(selV('sizep')||100),
+    density:MODE==='foto'?densF:densT,pattern:selV('pattern')||'dither',
+    copies:COPIES,
+    texto:$('texto').value,titulo:$('listaTitulo').value,marco:$('marco').checked,
+    font_size:+$('fs').value,imagen_b64:fotoB64,
+    feed:+$('feed').value||60,pace:+$('pace').value||0,
+    items:[...$('items').children].map(d=>({hecho:d.children[0].checked,
+      texto:d.children[1].value}))};
+  if(MODE==='foto'&&!fotoB64){log('Elige una foto primero.','err');return;}
+  if(!body.mac&&!body.name){log('Falta el ID de la impresora (paso 1).','err');return;}
+  $('btnPrint').disabled=true;$('prog').style.display='';
+  const r=await fetch('/api/print',{method:'POST',
+    headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json();
+  if(!j.ok){log(j.error,'err');$('btnPrint').disabled=false;$('prog').style.display='none';return;}
+  seguirJob(j.job,'Impresión OK. Revisa el papel.');};
+
+function seguirJob(jid,msgOk){
+  clearInterval(jobTimer);
+  jobTimer=setInterval(async()=>{
+    const r=await fetch('/api/job/'+jid);const j=await r.json();
+    if(!j.ok)return;
+    $('bar').style.width=j.pct+'%';
+    $('progTxt').textContent=j.estado+' · '+j.hechas+'/'+j.filas+' filas';
+    const lg=$('log');
+    lg.innerHTML=j.log.map(l=>{
+      const c=l.includes('ERROR')?'err':(l.includes('OK')?'ok':'');return `<div class="${c}">${l}</div>`;}).join('');
+    lg.scrollTop=lg.scrollHeight;
+    setEstado(j.estado==='ok',(j.estado==='ok'?'Conectada':j.estado));
+    if(j.estado==='ok'||j.estado==='error'){
+      clearInterval(jobTimer);$('btnPrint').disabled=false;
+      if(j.estado==='ok'){log(msgOk,'ok');cargarHist();}
+      setTimeout(()=>$('prog').style.display='none',4000);}
+  },800);}
+
+$('btnSave').onclick=()=>window.location='/api/download';
+
+function setEstado(ok,txt){
+  $('dot').className='dot '+(txt&&txt!=='Sin impresora'?(ok?'ok':'busy'):'');
+  if(txt)$('estadoTxt').textContent=txt;}
+function log(m,c){const lg=$('log');const d=document.createElement('div');
+  if(c)d.className=c;d.textContent=m;lg.appendChild(d);lg.scrollTop=lg.scrollHeight;}
+async function cargarHist(){
+  try{const r=await fetch('/api/history');const j=await r.json();
+    $('hist').innerHTML=j.items.length?j.items.map(h=>
+      `<div><b>${h.titulo||h.modo}</b> · ${h.modo} · ${h.filas} filas<br>${h.cuando}</div>`
+    ).join(''):'<div>Sin impresiones todavía.</div>';}catch(e){}}
+if(localStorage.mpMac)$('mac').value=localStorage.mpMac;
+$('mac').addEventListener('change',()=>{
+  localStorage.mpMac=$('mac').value;setEstado(false,'ID guardado');});
+checkDeps();cargarHist();checkStatus();pedirPreview();
+</script>
+</body>
+</html>

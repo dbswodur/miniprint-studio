@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>MiniPrint Studio · Game Boy lila</title><style>
+*{box-sizing:border-box}
+:root{--canal:#b8b5d3;--panel:#efeefa;--panel2:#dcd9ef;--ink:#2f2e3d;--ink2:#57546e;--lilac:#5546c8;--lilac2:#7b6fd6;--line:#2f2e3d}
+body{margin:0;background:var(--canal);font-family:-apple-system,'Segoe UI','Malgun Gothic',sans-serif;color:var(--ink)}
+.wrap{max-width:1180px;margin:0 auto;padding:18px}
+header.top{position:sticky;top:0;z-index:20;display:flex;gap:14px;align-items:center;padding:12px 18px;background:var(--panel);border:4px solid var(--line);border-radius:14px;box-shadow:6px 6px 0 var(--line)}
+h1{font-size:19px;margin:0}h1 span{color:var(--lilac)}
+.sub{color:var(--ink2);font-size:12px}
+.pill{margin-left:auto;display:flex;gap:8px;align-items:center}
+button{cursor:pointer;border-radius:10px;border:3px solid var(--line);padding:9px 18px;font-size:13px;font-weight:800;font-family:inherit;background:var(--panel);color:var(--ink)}
+button:active{transform:translate(2px,2px)}
+.btn-p{background:var(--lilac);color:#fff;box-shadow:4px 4px 0 var(--line)}
+.btn-p:hover{background:var(--lilac2)}
+.btn-g:hover{background:var(--panel2)}
+.estado{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;border:3px solid var(--line);border-radius:99px;padding:7px 14px;background:#fff}
+.dot{width:9px;height:9px;border-radius:50%;background:#b9b4a8}.dot.ok{background:#3d9d74}
+main{display:grid;grid-template-columns:400px 1fr;gap:18px;margin-top:18px;align-items:start}
+@media(max-width:940px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:4px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:6px 6px 0 var(--line)}
+.card h2{margin:0 0 4px;font-size:15px}
+.card h2 .n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--lilac);color:#fff;font-size:13px;margin-right:8px;border:2px solid var(--line)}
+.card p.hint{margin:0 0 12px;color:var(--ink2);font-size:12.5px;line-height:1.5}
+.col{display:grid;gap:18px;align-content:start}
+label.f{display:block;font-size:12px;font-weight:800;margin:12px 0 5px;color:var(--ink2)}
+input[type=text],textarea{width:100%;padding:10px 14px;border-radius:10px;border:3px solid var(--line);background:#fff;color:var(--ink);font-size:14px;font-family:inherit}
+input:focus,textarea:focus{outline:none;box-shadow:0 0 0 3px var(--lilac)55}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.fila{display:flex;gap:8px;align-items:center}.fila>*{min-width:0}
+.btn-main{font-size:14px;padding:11px 20px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tab{border:3px solid var(--line);background:#fff;color:var(--ink2);border-radius:10px;padding:8px 16px;font-weight:800}
+.tab.on{background:var(--lilac);color:#fff}
+.toolbar{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.tool{border:3px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font-weight:800}
+.tool small{font-weight:400;color:var(--ink2)}
+.chip{border:3px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font-size:12.5px;font-weight:700;color:var(--ink2)}
+.chip.on{background:var(--lilac);color:#fff}
+.previa-wrap{background:#fdfcf8;border:3px solid var(--line);border-radius:12px;padding:16px;display:flex;justify-content:center;min-height:180px}
+.ticket{background:#fff;border:2px solid #222;padding:14px 10px;width:230px;text-align:center}
+.ticket .t{font-weight:800;font-size:19px}.ticket .l{height:8px;background:#222;margin:5px 0;border-radius:2px}
+.stats{display:flex;gap:16px;margin:10px 0;color:var(--ink2);font-size:12.5px}
+.stats b{color:var(--ink);font-family:ui-monospace,monospace}
+#log{background:var(--ink);color:#cfd3e8;border-radius:12px;padding:12px 14px;font-family:ui-monospace,monospace;font-size:12px;min-height:64px;line-height:1.7}
+.aparato{display:flex;gap:8px;align-items:center;border:3px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:6px;background:#fff}
+.aparato.sel{border-color:var(--lilac);box-shadow:0 0 0 3px var(--lilac)44}
+.aparato .nm{font-weight:800}.aparato .id{font-family:ui-monospace,monospace;font-size:11px;color:var(--ink2)}
+.aparato .rssi{margin-left:auto;font-family:ui-monospace,monospace;font-size:11px;color:var(--ink2)}
+input[type=range]{accent-color:var(--lilac);width:100%}
+footer{text-align:center;color:var(--ink2);font-size:12px;padding:18px}
+.note{background:#fff;border:3px dashed var(--lilac);border-radius:12px;padding:12px 16px;font-size:13px;line-height:1.6}
+</style></head><body>
+<header class="top">
+<h1>MiniPrint <span>Studio</span></h1><span class="sub">MX10 · papel térmico 58&nbsp;mm</span>
+<div class="pill"><span class="estado"><span class="dot ok"></span>Conectada · MX10</span><button id="noche" title="Modo noche">◐</button></div>
+</header>
+<div class="wrap">
+<div class="note" style="margin-top:14px"><b>Propuesta UI/UX — Game Boy lila legible.</b> Mantiene el flujo en 3 pasos y la jerarquía del diseño actual (mismo orden, mismos controles, misma información). Cambia solo el lenguaje visual: bordes gruesos de consola, sombras duras, lila como acento. Textos en sans del sistema a 16 px, contraste suave, foco visible. Nada de tipografía pixel en el contenido: la legibilidad manda.</div>
+<main>
+<div class="col">
+<section class="card">
+<h2><span class="n">1</span>Impresora</h2>
+<p class="hint">Enciende la MX10 (LED verde parpadeando) y pulsa Buscar. Al elegir el aparato, su ID queda guardado y puedes conectar una sola vez: las impresiones siguientes serán inmediatas.</p>
+<div class="fila">
+<button class="btn-p btn-main" style="flex:1">⌕ Buscar</button>
+<button class="btn-main" style="flex:1">⚡ Conectar</button>
+</div>
+<div class="aparato sel"><div><div class="nm">MX10</div><div class="id">XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX</div></div><div class="rssi">-51 dBm</div></div>
+<label class="f">ID Bluetooth (MAC en Windows, UUID en Mac)</label>
+<input class="mono" type="text" value="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX">
+<label class="f">Filtro por nombre (en Mac, si el ID cambia)</label>
+<input type="text" placeholder="MX10" value="MX10">
+<p class="hint" style="margin-top:10px">Dependencias OK (pillow + bleak). Enlace abierto desde 20:01 — imprimir es inmediato.</p>
+</section>
+<section class="card">
+<h2><span class="n">●</span>Registro</h2>
+<div id="log">Listo. Completa los pasos 1 y 2 y pulsa Imprimir.<br>23:41:02 Conectada, imprimiendo…<br>23:41:09 Impresion OK ✓</div>
+<h2 style="margin-top:16px"><span class="n">◷</span>Historial</h2>
+<p class="hint"><b>Hola hola hola qué bien que funcione</b> · texto · 116 filas<br>2026-12-09 · 23:41:09</p>
+</section>
+</div>
+<div class="col">
+<section class="card">
+<h2><span class="n">2</span>Contenido</h2>
+<p class="hint">Todo lo que ves en la vista previa sale igual en el papel.</p>
+<div class="tabs"><button class="tab on">Texto</button><button class="tab">Foto</button><button class="tab">Lista</button><button class="tab">Etiqueta</button></div>
+<div class="toolbar"><button class="tool">B</button><button class="tool"><i>I</i></button><button class="tool"><u>U</u></button><button class="tool">H <small>título</small></button><button class="tool">✕ <small>limpiar</small></button></div>
+<textarea placeholder="# Título"> # Oferta de la semana
+Café con leche **2,50€** y *solo hoy*.</textarea>
+<label class="f">Orientación</label>
+<div class="fila"><button class="chip on">Horizontal</button><button class="chip">Vertical</button></div>
+<div class="fila" style="margin-top:10px">
+<div style="flex:1"><label class="f" style="margin-top:0">Tamaño</label><div class="fila"><button class="chip on">Default</button><button class="chip">A5</button></div></div>
+<div style="flex:1"><label class="f" style="margin-top:0">Trazo</label><div class="fila"><button class="chip">Fino</button><button class="chip on">Normal</button></div></div>
+</div>
+<label class="f">Densidad de impresión</label>
+<div class="fila"><button class="chip">Clara 50%</button><button class="chip on">Media 65%</button><button class="chip">Oscura 75%</button><button class="chip">Ajustada</button></div>
+<label class="f">Tamaño de letra: 28</label>
+<input type="range" min="20" max="44" value="28">
+</section>
+<section class="card">
+<h2><span class="n">3</span>Vista previa e impresión</h2>
+<p class="hint">Blanco y negro exacto, a escala del papel.</p>
+<div class="previa-wrap"><div class="ticket"><div class="t">OFERTA</div><div class="l"></div><div class="l"></div><div class="l" style="width:55%"></div></div></div>
+<div class="stats"><span>58mm*18,5mm</span><span>Filas: <b>148</b></span><span>≈ <b>18,5</b> mm</span></div>
+<div class="fila">
+<button class="btn-p" style="flex:1;font-size:16px;padding:14px">⎙ Imprimir</button>
+<button>−</button><b>1 copia</b><button>＋</button>
+<button>Guardar PNG</button>
+</div>
+</section>
+</div>
+</main>
+<footer>MiniPrint Studio · MX10 FunPrint por BLE · Python 3.14.6</footer>
+</div></body></html>

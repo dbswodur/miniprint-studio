@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+studio/dist/
+studio/build/
+studio/history.json
+*.log
+.DS_Store
+backup/
+feed.json
+investigation.cany/

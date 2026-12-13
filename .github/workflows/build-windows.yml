@@ -1,0 +1,25 @@
+name: Build Windows EXE
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias de build
+        run: python -m pip install pyinstaller pywebview certifi flask pillow bleak
+      - name: Compilar MiniPrintStudio.exe
+        working-directory: studio
+        run: python -m PyInstaller MiniPrint-win.spec --noconfirm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MiniPrintStudio-windows
+          path: studio/dist/MiniPrintStudio
+          if-no-files-found: error

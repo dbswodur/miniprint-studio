@@ -1,0 +1,14 @@
+[package]
+name = "miniprint_simple"
+version = "0.1.0"
+edition = "2021"
+description = "MiniPrint Simple: app de escritorio sencilla para impresoras termicas pequenas (texto, foto, lista, etiqueta) con vista previa B/N."
+
+[dependencies]
+eframe = "0.32"
+egui = "0.32"
+image = { version = "0.25", features = ["png", "jpeg"] }
+rfd = "0.15"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+winit = "0.30"
